@@ -15,7 +15,7 @@ const { createClient } = require('redis');
 const { metricsMiddleware, metricsEndpoint, metrics } = require('./lib/metrics');
 
 const socketHandlers = require('./controllers/socketHandlers');
-const { httpLimiter, healthLimiter, normalizeIp, getSocketCountForIP, trackSocketConnection, untrackSocketConnection, MAX_SOCKETS_PER_IP } = require('./middleware/rateLimiter');
+const { httpLimiter, challengeLimiter, healthLimiter, normalizeIp, getSocketCountForIP, trackSocketConnection, untrackSocketConnection, MAX_SOCKETS_PER_IP } = require('./middleware/rateLimiter');
 const { startLobbyTimer, clearAllTimers: clearIdleTimers } = require('./middleware/idleTimeout');
 const { isInternalRequest } = require('./middleware/internalAccess');
 const leaderboardRoutes = require('./routes/leaderboard');
@@ -89,6 +89,9 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 app.use(metricsMiddleware); // Prometheus HTTP request tracking (before rate limiter so 429s are counted)
+// Challenge turns have their own per-IP budget so requests for other features
+// from the same network cannot interrupt a round.
+app.use('/api/challenge', challengeLimiter, challengeRoutes);
 app.use(httpLimiter); // Global HTTP rate limiting
 
 // Database Connection
@@ -244,7 +247,6 @@ app.use('/api/ranked', rankedRoutes);
 
 // Daily challenge API routes
 app.use('/api/daily', dailyRoutes);
-app.use('/api/challenge', challengeRoutes);
 
 // Auth API routes
 app.use('/api/auth', authRoutes);

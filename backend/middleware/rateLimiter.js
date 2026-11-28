@@ -29,7 +29,7 @@ function normalizeIp(ip) {
 /**
  * General API rate limiter for HTTP endpoints
  */
-const httpLimiter = rateLimit({
+const createHttpLimiter = () => rateLimit({
     windowMs: 1 * 60 * 1000,  // 1 minute (#288 — was 15 minutes, shorter window recovers faster)
     max: 60,                    // 60 requests per minute (was 100/15min)
     standardHeaders: true,
@@ -41,6 +41,9 @@ const httpLimiter = rateLimit({
         return ipKeyGenerator(normalizeIp(ip));
     },
 });
+
+const httpLimiter = createHttpLimiter();
+const challengeLimiter = createHttpLimiter();
 
 /**
  * Stricter rate limiter for health/status endpoints
@@ -317,6 +320,7 @@ function getSocketCountForIP(ip) {
 
 module.exports = {
     httpLimiter,
+    challengeLimiter,
     healthLimiter,
     socketLimiter,
     ipLimiter,
