@@ -12,12 +12,19 @@ const lines = {
   7: 'Horizontal line, row 3, column 2',
 };
 
-async function play(page, moves) {
+const isChallengeResponse = (response) =>
+  response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/challenge/v1';
+
+async function play(page, moves, touch = false) {
   const board = page.getByRole('group', { name: 'Dots and Boxes board' });
   for (const move of moves) {
     const line = board.getByRole('button', { name: lines[move], exact: true });
-    await line.click();
-    await expect(line).toHaveCount(0);
+    const responsePromise = page.waitForResponse(isChallengeResponse, { timeout: 5_000 });
+    if (touch) await line.tap();
+    else await line.click();
+    const response = await responsePromise;
+    expect(response.status(), `Challenge move ${move} returned HTTP ${response.status()}`).toBe(200);
+    await expect(line).toHaveCount(0, { timeout: 5_000 });
   }
 }
 
@@ -34,7 +41,9 @@ test.describe('One-minute challenge', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await context.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
     await page.goto(BASE_URL);
+    const opening = page.waitForResponse(isChallengeResponse, { timeout: 10_000 });
     await page.getByRole('link', { name: /play the one-minute challenge/i }).click();
+    expect((await opening).status()).toBe(200);
     await play(page, 'de5nlh7');
     await expect(page.getByText('You took 7 of 9 boxes.')).toBeVisible();
     const link = await copyChallenge(page);
@@ -55,7 +64,7 @@ test.describe('One-minute challenge', () => {
       await expect(canonical).toHaveAttribute('href', /\/challenge\/$/);
       await expect(friend.locator('dl').getByText('Friend', { exact: true })).toBeVisible();
       await expect(friend.locator('dl').getByText('7', { exact: true })).toBeVisible();
-      await play(friend, 'de5jnlh7');
+      await play(friend, 'de5jnlh7', true);
       await expect(friend.getByRole('heading', { name: 'You beat your friend!' })).toBeVisible();
       await expect(friend.getByText('You took 8 of 9 boxes.')).toBeVisible();
       const nextLink = await copyChallenge(friend);
