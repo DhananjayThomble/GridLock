@@ -1,14 +1,14 @@
 <div align="center">
 
-# GridLock
+# GridLock · Play Dots & Boxes online
 
-**Free online Dots & Boxes for 2–4 players.** Challenge friends in a private room, practice against the CPU, or try the daily puzzle in your browser.
+**Free multiplayer Dots & Boxes for 2–4 players.** Share a private room with friends, try the one-minute solo challenge, or play a ranked match in your browser.
 
 [![CI](https://github.com/DhananjayThomble/GridLock/actions/workflows/ci.yml/badge.svg)](https://github.com/DhananjayThomble/GridLock/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**[Play GridLock](https://gridlock.pro/)** · [How to play](https://gridlock.pro/how-to-play) · [Learn how it’s built](LEARN.md) · [Find a good first issue](https://github.com/DhananjayThomble/GridLock/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+**[Play GridLock](https://gridlock.pro/)** · **[Try the one-minute challenge](https://gridlock.pro/challenge/)** · [Learn the rules](https://gridlock.pro/how-to-play)
 
 [![Play GridLock, the online Dots & Boxes game](frontend/public/og-image-v2.jpg)](https://gridlock.pro/)
 
@@ -16,11 +16,11 @@
 
 ---
 
-## What is it?
+## How to play Dots & Boxes
 
-Dots & Boxes is the classic pen-and-paper game: take turns drawing a line between two dots. Close the fourth side of a box and you claim it **and move again**. Most boxes wins.
+Dots & Boxes is the classic pen-and-paper game: take turns drawing a line between two dots. Close the fourth side of a box and you claim it **and move again**. The player with the most boxes wins.
 
-GridLock is an installable browser game. The server validates each move and publishes the updated board, turn, and score to everyone in the room.
+Start a match against the computer or create a private room and share its link. You can play as a guest, then sign in later to carry over your progress.
 
 ## Features
 
@@ -32,6 +32,10 @@ GridLock is an installable browser game. The server validates each move and publ
 - **Polished UX:** responsive and touch-friendly, in-game chat, sound, light/dark mode.
 - **PWA:** installable, with optional Web Push turn notifications.
 - **Scales out:** optional Redis adapter for multiple server instances.
+
+## How multiplayer works
+
+The server validates each move, updates box ownership, turn order and scores, and publishes the resulting board to everyone in the room over Socket.IO. The [engineering walkthrough](LEARN.md) traces a move from two browser sessions through the rules, server and replay, with exercises you can run locally.
 
 ## Tech stack
 
@@ -111,7 +115,7 @@ GitHub Actions builds and tests off-box, then ships to a small server over an SS
 
 ## Contributing
 
-Try the game and [star the repository](https://github.com/DhananjayThomble/GridLock) if you’d like to follow its development. Contributions are welcome, from typo fixes to new features. Read [CONTRIBUTING.md](CONTRIBUTING.md) first (branch from `develop`, Conventional Commits, tests for new behavior) and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Release history is in [CHANGELOG.md](CHANGELOG.md).
+Try the game and [star the repository](https://github.com/DhananjayThomble/GridLock) if you’d like to follow its development. Contributions are welcome, from typo fixes to new features. Browse [good first issues](https://github.com/DhananjayThomble/GridLock/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) to find a place to start. Read [CONTRIBUTING.md](CONTRIBUTING.md) first (branch from `develop`, Conventional Commits, tests for new behavior) and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy and security
 
